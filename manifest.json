@@ -1,0 +1,16 @@
+{
+  "name": "Canal Retro Hits TV",
+  "short_name": "Retro Hits TV",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b192c",
+  "theme_color": "#0b192c",
+  "icons": [
+    {
+      "src": "./WhatsApp Image 2026-12-17 at 19.16.08.png",
+      "sizes": "500x500",
+      "type": "image/png"
+    }
+  ]
+}
