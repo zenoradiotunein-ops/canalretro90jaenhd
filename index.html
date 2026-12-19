@@ -1,72 +1,31 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Canal Retro 90 Jaén - HD</title>
-    <!-- Cargador HLS para vídeo en streaming -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" href="./WhatsApp%20Image%202026-12-17%20at%2019.16.08.png">
-    <link rel="shortcut icon" type="image/png" href="./WhatsApp%20Image%202026-12-17%20at%2019.16.08.png">
-    <link rel="apple-touch-icon" href="./WhatsApp%20Image%202026-12-17%20at%2019.16.08.png">
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background-color: #000;
-        }
-        video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            object-fit: contain; /* Mantiene la proporción del vídeo sin deformarlo */
-            background-color: #000;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Canal Retro 90 Jaén - HD</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./WhatsApp%20Image%202026-12-17%20at%2019.16.08.png">
+<link rel="apple-touch-icon" href="./WhatsApp%20Image%202026-12-17%20at%2019.16.08.png">
+<link rel="preconnect" href="https://canalretrohits.online" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100vw;height:100vh;overflow:hidden;background:#000}video{position:fixed;top:0;left:0;width:100vw;height:100vh;object-fit:contain;background:#000}</style>
 </head>
 <body>
-
-    <!-- Reproductor de vídeo a pantalla completa -->
-    <video id="videoPlayer" controls autoplay playsinline></video>
-
-    <script>
-        const video = document.getElementById('videoPlayer');
-        // Enlace .m3u8 del canal de vídeo
-        const streamUrl = 'https://canalretrohits.online/hls/directo.m3u8';
-
-        if (Hls.isSupported()) {
-            const hls = new Hls({
-                enableWorker: true,
-                lowLatencyMode: false,          // Activa el modo de baja latencia
-                backBufferLength: 30,           // Libera memoria acumulada de lo ya reproducido
-                maxBufferLength: 20,            // Buffer objetivo de solo 3 segundos
-                maxMaxBufferLength: 45,         // Límite máximo absoluto de buffer
-                liveSyncDurationCount: 5,      // Sincroniza al milímetro con el último trozo emitido
-                liveMaxLatencyDurationCount: 10 // Fuerza un salto hacia adelante si detecta retardo
-            });
-
-            hls.loadSource(streamUrl);
-            hls.attachMedia(video);
-            hls.on(Hls.Events.MANIFEST_PARSED, function() {
-                video.play().catch(e => console.log("Autoplay bloqueado por el navegador:", e));
-            });
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-            // Compatibilidad directa para iPhone / Safari
-            video.src = streamUrl;
-            video.addEventListener('loadedmetadata', function() {
-                video.play().catch(e => console.log("Autoplay true:", e));
-            });
-        }
-    </script>
-
+<video id="videoPlayer" controls autoplay playsinline preload="auto"></video>
+<script>
+const video=document.getElementById('videoPlayer');
+const streamUrl='https://canalretrohits.online/hls/directo.m3u8';
+let wakeLock=null;
+async function requestWakeLock(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+video.addEventListener('playing',requestWakeLock);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!video.paused)requestWakeLock();});
+if(window.Hls&&Hls.isSupported()){
+const hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30,maxBufferLength:10,maxMaxBufferLength:20,liveSyncDurationCount:3,liveMaxLatencyDurationCount:6,startFragPrefetch:true,testBandwidth:false});
+hls.loadSource(streamUrl);hls.attachMedia(video);
+hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
+hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){if(d.type===Hls.ErrorTypes.NETWORK_ERROR)hls.startLoad();else if(d.type===Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError();}});
+}else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=streamUrl;video.addEventListener('loadedmetadata',()=>video.play().catch(()=>{}));}
+</script>
 </body>
 </html>
